@@ -4,7 +4,7 @@
 
 **[从第 1 天开始](start.md) · [AI 陪练与免费资源](practice.md) · [180 天打卡](tracker.md)**
 
-**Day 01 · [《穿 Prada 的女王》逐句精讲](lessons/prada/README.md)**　35 条听写对照，19 组折叠讲解。下载 [离线自测页](lessons/prada/lesson.html) 后用浏览器打开。
+**[《穿 Prada 的女王》课程目录](lessons/prada/README.md)**　[第一天九课](lessons/prada/day-01/README.md) · [逐句精讲](lessons/prada/day-01/02-dialogue.md) · [第三课精听](lessons/prada/day-01/03-listening.md) · [离线自测](lessons/prada/day-01/02-dialogue.html)
 
 ## 每天怎么练
 
