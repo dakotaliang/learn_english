@@ -1,0 +1,89 @@
+*{box-sizing:border-box}
+:root{--green:#204f40;--soft:#65766d;--line:#e4e6dd;--cream:#faf9f4}
+body{background:var(--cream);color:#203c33;margin:0;font:16px/1.6 system-ui,"PingFang SC",sans-serif}
+.wrap{width:min(1060px,91%);margin:auto}
+header{border-bottom:1px solid var(--line);background:#fffefa}
+header .wrap,nav,.logo,.row,.task,.actions,.progress,.week{display:flex;align-items:center}
+header .wrap{justify-content:space-between;height:82px}
+.logo{font:bold 35px Georgia;gap:8px;letter-spacing:-1px}
+a,button{color:var(--green);text-decoration:none;cursor:pointer}
+nav{gap:40px;height:100%;margin-right:6%}
+nav a{display:grid;align-items:center;height:100%;color:var(--soft);border-bottom:3px solid transparent;padding-top:3px}
+nav .active{font-weight:650;border-color:var(--green);color:var(--green)}
+button,input,textarea,.outline{background:none;color:inherit;font:inherit;border:none;border-radius:10px;padding:9px 13px}
+button:hover,a:hover{color:#438364}
+button:disabled{opacity:.6;cursor:default}
+svg{vertical-align:middle}
+main.wrap{padding:40px 0 80px}
+.hero{padding:40px 44px;background:linear-gradient(90deg,#e6eddf 47%,transparent 68%),url(desk.svg) right bottom/auto 100% no-repeat,#e6eddf;border-radius:24px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(27px,3.1vw,38px);line-height:1.4;margin:14px 0 6px;letter-spacing:-.6px}
+em{font:normal bold 1.26em Georgia;color:#28644f}
+p,small,.date,.meta{color:var(--soft)}
+.date{font-weight:500;font-size:15px;letter-spacing:1px}
+.progress{gap:16px;margin-top:30px;font-size:14px}
+progress{appearance:none;border:0;height:8px;background:#cbd9c7;width:210px;border-radius:8px;overflow:hidden;accent-color:var(--green)}
+progress::-webkit-progress-bar{background:#cbd9c7}
+progress::-webkit-progress-value{background:#377557;border-radius:8px}
+.grid,.bottom,.ratings{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:26px 0 36px}
+.task,.course,.entry,.study,dialog,.week{background:#fff;border:1px solid var(--line);box-shadow:0 3px 6px #243c2d04;border-radius:18px}
+.task{text-align:left;gap:22px;padding:32px;transition:.2s}
+.task:enabled:hover,.outline:hover{border-color:#93ad98;transform:translateY(-2px)}
+.tile,.go,.film,.week i{display:grid;place-items:center}
+.tile{background:#e2efe6;color:#326a50;border-radius:18px;width:70px;height:70px}
+.tile svg{width:34px;height:34px}
+.go{width:42px;height:42px;background:#245842;color:white;border-radius:100%}
+.t .tile{background:#fbecd9;color:#ac6135}
+.t .go{background:#b86739}
+.grow{flex:1;min-width:0}
+.task b{display:block;font-size:22px;margin-bottom:4px}
+small,.meta,.actions{font-size:14px}
+h2{font-size:20px;margin-bottom:15px}
+.bottom{grid-template-columns:1.6fr 1fr}
+.row{gap:12px}
+.course,.week{padding:20px;min-height:138px;margin-bottom:16px}
+.course h3{font:600 20px Georgia;margin:4px 0}
+.film{border-radius:7px;width:64px;height:88px;background:repeating-linear-gradient(135deg,#803929 0 9px,#964632 9px 18px);color:#fff4dd;font-size:22px}
+.actions{flex-direction:column-reverse;gap:2px}
+.actions>*{padding:6px 11px}
+.outline,input,textarea{background:white;border:1px solid #c7d5ca}
+.week{justify-content:space-between;text-align:center}
+.week i{margin-top:10px;font:16px Georgia;width:34px;height:34px;border-radius:50%}
+.current{border:1px solid #598670}
+.hit,.primary{background:var(--green);color:white}
+.primary{padding:11px 22px}
+.primary:hover{background:#357358;color:white}
+.tools{margin:24px 0}
+.entry{margin:14px 0;padding:22px}
+.entry b{font-size:19px}
+summary{cursor:pointer;font-size:14px}
+details{margin:6px 0}
+[aria-pressed=true]{color:#b27121}
+.study,dialog{max-width:min(760px,96%);margin:auto;padding:34px;color:inherit;text-align:center}
+.study progress{width:100%;display:block;margin:14px 0 26px}
+.study h1{margin:36px auto;overflow-wrap:anywhere}
+.study p,dialog p{margin:14px 0}
+.study h2{font-size:24px}
+textarea{width:100%;min-height:112px;margin-bottom:18px}
+aside{background:#f5f7f0;padding:16px;margin:20px 0;border-radius:12px}
+.ratings{grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.ratings button{background:#f8e9e4}
+.ratings button:nth-child(2){background:#f9f0d9}
+.ratings button:nth-child(3){background:#deeee1}
+.ratings button:last-child{background:#dfecf2}
+.ratings small{display:block}
+.right{float:right}
+dialog::backdrop{background:#1235}
+@media(max-width:920px){
+.bottom{grid-template-columns:1fr}.hero{background-size:100%,48% auto}.task{padding:20px;gap:12px}.grid{gap:14px}nav{gap:22px}
+}
+@media(max-width:700px){
+header .wrap{height:auto;flex-wrap:wrap;padding-top:8px}.logo{font-size:28px}nav{order:3;width:100%;margin:0;height:52px;justify-content:space-between;gap:0;font-size:15px}
+main.wrap{padding:18px 0}.hero{padding:24px 18px 123px;background:linear-gradient(#e6eddf 48%,transparent 70%),url(desk.svg) right bottom/270px auto no-repeat,#e6eddf}
+.progress{margin-top:14px;font-size:13px;gap:10px}progress{width:48%}
+.grid{grid-template-columns:1fr;margin:16px 0 24px}.tile{width:54px;height:54px}.tile svg{width:26px;height:26px}.task b{font-size:19px}.task{padding:16px}
+.course{flex-wrap:wrap}.actions{flex-direction:row-reverse;width:100%;justify-content:space-between}.bottom{gap:4px}
+.study,.week,.entry{padding:14px;max-width:100%}.week i{width:30px;height:30px}
+.ratings{grid-template-columns:1fr 1fr}.entry,.tools{gap:4px}.entry button,.tools button{padding:8px}
+.study h1{font-size:24px}.study h2{font-size:21px}.study .row{font-size:14px;gap:0}
+}

@@ -1,0 +1,185 @@
+const $ = s => document.querySelector(s)
+const main = $('main'), key = 'leaf-study-v1'
+const icons = {
+ settings:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+ v:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+ t:'M2 5h13M8 2v3M5 8q2 5 7 7M12 5Q11 13 3 17M12 21l5-12 5 12m-8-4h6',
+ star:'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z',
+ sound:'M11 4L5 9H2v6h3l6 5ZM15 8q4 4 0 8m3-11q7 7 0 14',
+ arrow:'M3 12h17m-6-6 6 6-6 6'
+}
+function icon(name,fill=false){
+ return `<svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="${fill?'currentColor':'none'}" aria-hidden="true"><path d="${icons[name]}"/></svg>`
+}
+$('#settings').innerHTML=icon('settings')
+$('#settings').onclick=()=>$('dialog').showModal()
+const engine=FSRS.fsrs({request_retention:.9})
+const titles={v:'单词背诵',t:'翻译练习'}
+const day=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')
+const today=()=>day(new Date())
+let db=JSON.parse(localStorage.getItem(key)||'{"cards":{},"stars":{},"days":{},"reverse":false}')
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(db))}
+ catch{alert('浏览器无法保存进度，请先导出备份。')}
+}
+let courses
+try {
+ courses=await (await fetch('data/courses.json')).json()
+} catch {
+ main.textContent='题库加载失败，请通过网站打开或刷新重试。'
+ throw Error('Cannot load courses')
+}
+const cards=courses.flatMap(course=>course.cards.map(c=>({...c,course})))
+const due=c=>!db.cards[c.id]||Date.parse(db.cards[c.id].due)<=Date.now()
+const pending=()=>cards.filter(due).sort((a,b)=>(Date.parse(db.cards[a.id]?.due)||Infinity)-(Date.parse(db.cards[b.id]?.due)||Infinity))
+const source=c=>`<a class="meta" target="_blank" rel="noopener" href="${c.course.url}#l${c.lesson}">${c.course.day} · 第 ${c.lesson} 课 ↗</a>`
+const star=c=>`<button aria-label="收藏" aria-pressed="${!!db.stars[c.id]}" data-star="${c.id}">${icon('star',db.stars[c.id])}</button>`
+const audio=text=>`<button aria-label="朗读英文" data-say="${encodeURIComponent(text)}">${icon('sound')}</button>`
+let page, session, filter='', favorites=false
+function courseRow(c){
+ const i=courses.indexOf(c)
+ return `<div class="row course"><div class="film">▶</div><div class="grow"><small>${c.day}　·　${c.cards.length} 张卡片</small><h3>${c.title}</h3><small>${c.subtitle}</small></div>
+ <div class="actions"><button data-practice="${i}">复习本课</button><a class="outline" href="${c.url}" target="_blank" rel="noopener">打开课程 ↗</a></div></div>`
+}
+function home(){
+ const list=pending(), now=new Date(), done=Object.keys(db.days[today()]||{}).length
+ const total=done+list.filter(c=>!db.days[today()]?.[c.id]).length
+ const week=Array.from({length:7},(_,i)=>{
+  const d=new Date(now);d.setDate(now.getDate()-(now.getDay()+6)%7+i)
+  const hit=db.days[day(d)]
+  return `<div><small>${'日一二三四五六'[d.getDay()]}</small><i class="${hit?'hit':day(d)===today()?'current':''}">${hit?'✓':d.getDate()}</i></div>`
+ }).join('')
+ const waiting=cards.filter(c=>!due(c)).map(c=>Date.parse(db.cards[c.id].due)).sort((a,b)=>a-b)[0]
+ const estimate=list.reduce((sum,c)=>sum+(c.kind==='v'?18:50),0)
+ main.innerHTML=`<section class="hero"><div class="date">${now.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'})}</div>
+ <h1>${list.length?'今天有 <em>'+list.length+'</em> 张卡片待复习':'当前复习已完成'}</h1>
+ <p>${list.length?'预计需要 '+Math.ceil(estimate/60)+' 分钟':waiting?'下次复习 '+new Date(waiting).toLocaleString('zh-CN'):'暂无任务'}</p>
+ <div class="progress"><progress max="${total||1}" value="${done}"></progress>今日已练　${done} / ${total}</div></section>
+ <div class="grid">${['v','t'].map(k=>{
+ const n=list.filter(c=>c.kind===k).length
+ return `<button class="task ${k}" data-start="${k}" ${n?'':'disabled'}><span class="tile">${icon(k)}</span><span class="grow"><b>${titles[k]}</b><small>${n?n+(k==='v'?' 个单词和短语':' 个句子')+'待复习':'本轮已完成'}</small></span><span class="go">${icon('arrow')}</span></button>`
+ }).join('')}</div>
+ <div class="bottom"><section><h2>最近课程</h2>${courseRow(courses.at(-1))}</section><section><h2>本周记录</h2><div class="week">${week}</div></section></div>`
+}
+function library(){
+ main.innerHTML=`<h1>${page==='v'?'单词本':'翻译本'}</h1><div class="row tools"><input class="grow" type="search" placeholder="搜索中文或英文" aria-label="搜索"><button id="only" aria-pressed="${favorites}">★ 收藏</button><button class="primary" id="drill">自由练习</button></div><div id="list"></div>`
+ $('input[type=search]').value=filter
+ $('input[type=search]').oninput=e=>{filter=e.target.value;rows()}
+ $('#only').onclick=()=>{favorites=!favorites;library()}
+ rows()
+}
+function rows(){
+ const list=cards.filter(c=>c.kind===page&&(!favorites||db.stars[c.id])&&(c.en+c.zh).toLowerCase().includes(filter.toLowerCase()))
+ $('#drill').disabled=!list.length
+ $('#drill').onclick=()=>start(list,true)
+ $('#list').innerHTML=`<p>共 ${list.length} 张 · 自由练习不改变复习计划</p>`+list.map(c=>`<section class="row entry"><div class="grow"><b>${page==='v'?c.en:c.zh}</b><p>${page==='v'?c.zh:c.en}</p><details><summary>学习笔记</summary>${c.example||''} ${c.note}</details>${source(c)}　<small>${!db.cards[c.id]?'新卡':due(c)?'待复习':'下次 '+new Date(db.cards[c.id].due).toLocaleDateString()}</small></div>${audio(c.en)}${star(c)}</section>`).join('')
+}
+function render(){
+ if(session)return
+ if(page==='home')home()
+ else if(page==='courses')main.innerHTML='<h1>我的课程</h1>'+courses.map(courseRow).join('')
+ else library()
+}
+function route(){
+ session=null;filter='';favorites=false
+ page=location.hash.slice(1)
+ if(!['v','t','courses'].includes(page))page='home'
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+page))
+ render();scrollTo(0,0)
+}
+function start(list,free=false){
+ session={list,free,index:0}
+ showCard()
+}
+function showCard(){
+ const {list,index,free}=session,c=list[index]
+ session.open=false
+ scrollTo(0,0)
+ if(!c){
+  main.innerHTML=`<section class="study"><h1>本轮完成</h1><p>已练习 ${index} 张卡片${free?'，复习计划保持不变':'，已安排下次复习'}。</p><button class="primary" id="exit">返回</button></section>`
+  return
+ }
+ const word=c.kind==='v',english=word&&!db.reverse
+ main.innerHTML=`<section class="study"><div class="row"><button id="exit">← 返回</button><span class="grow">${free?'自由练习':titles[c.kind]}　${index+1} / ${list.length}</span>${star(c)}</div>
+ <progress value="${index}" max="${list.length}"></progress>
+ ${word?`<button id="direction">${english?'英 → 中':'中 → 英'} ⇄</button>`:'<small>中 → 英</small>'}
+ <h1>${english?c.en+audio(c.en):c.zh}</h1>
+ ${word?'':'<textarea placeholder="输入英文，或直接开口说…" aria-label="我的翻译"></textarea>'}
+ <div id="solution"><button id="reveal" class="primary">查看答案</button><p class="meta">空格翻卡 · 输入时按 Ctrl / ⌘ + Enter</p></div></section>`
+ $('#reveal').onclick=()=>{
+  session.open=true
+  if(word)$('#direction').disabled=true
+  else $('textarea').readOnly=true
+  const results=free?null:engine.repeat(db.cards[c.id]||FSRS.createEmptyCard(),new Date())
+  $('#solution').innerHTML=`<h2>${english?c.zh:c.en+audio(c.en)}</h2>
+  ${c.example?'<p>'+c.example+audio(c.example)+'</p>':''}<aside>${c.note}<br>${source(c)}</aside>
+  ${free?'<button class="primary" data-grade="3">下一张 →</button>':'<div class="ratings">'+['忘记','困难','记得','熟练'].map((label,i)=>`<button data-grade="${i+1}">${i+1}　${label}<small>${interval(results[i+1].card.due)}</small></button>`).join('')+'</div>'}`
+ }
+}
+function interval(date){
+ const minutes=Math.max(1,Math.round((date-Date.now())/60000))
+ return minutes<60?minutes+' 分钟':minutes<1440?Math.round(minutes/60)+' 小时':Math.round(minutes/1440)+' 天'
+}
+function rate(n){
+ if(!session?.open)return
+ const c=session.list[session.index++]
+ if(!session.free){
+  db.cards[c.id]=engine.repeat(db.cards[c.id]||FSRS.createEmptyCard(),new Date())[n].card
+  ;(db.days[today()]??={})[c.id]=true
+  save()
+ }
+ showCard()
+}
+main.onclick=e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ const {start:k,practice,grade,star:id,say}=b.dataset
+ if(k)start(pending().filter(c=>c.kind===k))
+ if(practice)start(courses[practice].cards,true)
+ if(grade)rate(Number(grade))
+ if(b.id==='exit')route()
+ if(b.id==='direction'){db.reverse=!db.reverse;save();showCard()}
+ if(id){
+  db.stars[id]=!db.stars[id];save()
+  if(session)b.outerHTML=star({id})
+  else rows()
+ }
+ if(say){
+  if(!window.speechSynthesis)return alert('当前浏览器不支持朗读')
+  const u=new SpeechSynthesisUtterance(decodeURIComponent(say));u.lang='en-US'
+  speechSynthesis.cancel();speechSynthesis.speak(u)
+ }
+}
+document.onkeydown=e=>{
+ if(!session||$('dialog').open||e.repeat)return
+ if(e.target.tagName==='TEXTAREA'&&!e.target.readOnly){
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('#reveal')?.click()
+  return
+ }
+ if(e.code==='Space'&&$('#reveal')){e.preventDefault();$('#reveal').click()}
+ if(/^[1-4]$/.test(e.key))rate(+e.key)
+}
+$('#backup').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,db})],{type:'application/json'}))
+ a.download='leaf-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+$('#restore').onclick=()=>$('#file').click()
+$('#file').onchange=async e=>{
+ try{
+  const {version,db:next}=JSON.parse(await e.target.files[0].text())
+  if(version!==1||![next.days,next.cards,next.stars].every(x=>x&&x.constructor===Object))throw Error()
+  for(const c of Object.values(next.cards)){
+   if(!Number.isFinite(Date.parse(c.due))||!Number.isFinite(c.stability))throw Error()
+   engine.repeat(c,new Date())
+  }
+  if(confirm('用备份替换当前浏览器的复习进度和收藏？')){
+   db=next;save();$('dialog').close();route()
+  }
+ }catch{alert('无法读取备份，请选择 Leaf 导出的 JSON 文件。')}
+ e.target.value=''
+}
+window.onhashchange=route
+document.querySelector('header').addEventListener('click',e=>{if(e.target.closest('a')?.hash===location.hash)route()})
+setInterval(()=>{if(!session&&page==='home')home()},15000)
+route()

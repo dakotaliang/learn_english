@@ -1,0 +1,434 @@
+[
+  {
+    "title": "The Devil Wears Prada",
+    "subtitle": "穿普拉达的女王 · Andy 的面试",
+    "day": "Day 01",
+    "url": "lessons/prada/day-01/index.html",
+    "cards": [
+      {
+        "id": "d01-v1",
+        "kind": "v",
+        "en": "walk someone through something",
+        "zh": "一步步向某人讲解",
+        "example": "Could you walk me through your reasoning?",
+        "lesson": 4,
+        "note": "walk me through the steps 也可以用来请人演示操作。"
+      },
+      {
+        "id": "d01-v2",
+        "kind": "v",
+        "en": "brace yourself",
+        "zh": "做好心理准备",
+        "example": "Brace yourself. It’s going to cost a lot.",
+        "lesson": 4,
+        "note": "常放在坏消息前，单独成句。"
+      },
+      {
+        "id": "d01-v3",
+        "kind": "v",
+        "en": "figure out",
+        "zh": "弄明白",
+        "example": "I finally figured out why this API is so slow.",
+        "lesson": 10,
+        "note": "接 why 从句时省去 it。单独说可以用 I figured it out."
+      },
+      {
+        "id": "d01-v4",
+        "kind": "v",
+        "en": "occur",
+        "zh": "发生，出现",
+        "example": "This bug only occurs in production.",
+        "lesson": 10,
+        "note": "主语是 this bug，一般现在时用 occurs。"
+      },
+      {
+        "id": "d01-v5",
+        "kind": "v",
+        "en": "reproduce",
+        "zh": "复现",
+        "example": "I can’t reproduce this bug locally.",
+        "lesson": 10,
+        "note": "人复现问题用 reproduce，问题出现用 occur。"
+      },
+      {
+        "id": "d01-v6",
+        "kind": "v",
+        "en": "locally",
+        "zh": "在本地",
+        "example": "It works locally.",
+        "lesson": 10,
+        "note": "副词直接修饰动词，无需加 on。"
+      },
+      {
+        "id": "d01-v7",
+        "kind": "v",
+        "en": "be supposed to",
+        "zh": "按安排应该做某事",
+        "example": "I was supposed to leave work early today.",
+        "lesson": 6,
+        "note": "was supposed to 常暗示计划有变。"
+      },
+      {
+        "id": "d01-v8",
+        "kind": "v",
+        "en": "abroad",
+        "zh": "在国外，到国外",
+        "example": "I’d love to live abroad for a while.",
+        "lesson": 6,
+        "note": "aboard 指在船上、车上或飞机上。"
+      },
+      {
+        "id": "d01-v9",
+        "kind": "v",
+        "en": "independently",
+        "zh": "独立地",
+        "example": "We need someone who can solve problems independently.",
+        "lesson": 6,
+        "note": "泛指解决问题的能力时用 problems。"
+      },
+      {
+        "id": "d01-v10",
+        "kind": "v",
+        "en": "straightforward",
+        "zh": "直率的，坦诚的",
+        "example": "She was just being straightforward.",
+        "lesson": 7,
+        "note": "写成一个词。这里的 being 描述当时的表现。"
+      },
+      {
+        "id": "d01-v11",
+        "kind": "v",
+        "en": "out of place",
+        "zh": "格格不入",
+        "example": "Andy looked out of place at a fashion magazine.",
+        "lesson": 7,
+        "note": "look 表示看起来，feel 表示自己的感受。"
+      },
+      {
+        "id": "d01-v12",
+        "kind": "v",
+        "en": "tough",
+        "zh": "难应付的，严厉的",
+        "example": "Miranda sounds like a tough boss.",
+        "lesson": 7,
+        "note": "读作 /tʌf/，gh 发 /f/。"
+      },
+      {
+        "id": "d01-v13",
+        "kind": "v",
+        "en": "under pressure",
+        "zh": "在压力下",
+        "example": "I can’t work under that kind of pressure.",
+        "lesson": 7,
+        "note": "工作令人紧张用 stressful，自己紧张用 stressed。"
+      },
+      {
+        "id": "d01-v14",
+        "kind": "v",
+        "en": "have a sharp tongue",
+        "zh": "说话尖刻",
+        "example": "She has a sharp tongue.",
+        "lesson": 7,
+        "note": "sharp 在这里形容言辞犀利。"
+      },
+      {
+        "id": "d01-v15",
+        "kind": "v",
+        "en": "show someone the ropes",
+        "zh": "带某人入门",
+        "example": "She’ll show you the ropes.",
+        "lesson": 7,
+        "note": "初入职场时常用，ropes 用复数。"
+      },
+      {
+        "id": "d01-v16",
+        "kind": "v",
+        "en": "pay well",
+        "zh": "薪水高",
+        "example": "The job pays well.",
+        "lesson": 7,
+        "note": "用工作作主语，well 修饰 pays。"
+      },
+      {
+        "id": "d01-v17",
+        "kind": "v",
+        "en": "open doors",
+        "zh": "带来机会",
+        "example": "This job could open doors for me down the road.",
+        "lesson": 7,
+        "note": "down the road 在这里表示将来。"
+      },
+      {
+        "id": "d01-v18",
+        "kind": "v",
+        "en": "not to mention",
+        "zh": "更不用说",
+        "example": "It’s expensive, not to mention the long commute.",
+        "lesson": 9,
+        "note": "用来补充另一个理由。"
+      },
+      {
+        "id": "d01-v19",
+        "kind": "v",
+        "en": "in a rush",
+        "zh": "赶时间，急着做事",
+        "example": "I’m not in a rush.",
+        "lesson": 9,
+        "note": "也可以说 I’m in no rush."
+      },
+      {
+        "id": "d01-v20",
+        "kind": "v",
+        "en": "at my own pace",
+        "zh": "按自己的节奏",
+        "example": "I want to learn at my own pace.",
+        "lesson": 9,
+        "note": "换成对方的节奏就说 at your own pace。"
+      },
+      {
+        "id": "d01-v21",
+        "kind": "v",
+        "en": "get home",
+        "zh": "到家",
+        "example": "I usually get home before dinner.",
+        "lesson": 9,
+        "note": "home 表示方向，前面不用 to。"
+      },
+      {
+        "id": "d01-v22",
+        "kind": "v",
+        "en": "fall asleep",
+        "zh": "睡着",
+        "example": "I read until I fall asleep.",
+        "lesson": 9,
+        "note": "fall asleep 强调进入睡眠，be asleep 表示睡着的状态。"
+      },
+      {
+        "id": "d01-v23",
+        "kind": "v",
+        "en": "run out of",
+        "zh": "用完，耗尽",
+        "example": "I’ve run out of excuses.",
+        "lesson": 9,
+        "note": "也可以说 run out of time。"
+      },
+      {
+        "id": "d01-v24",
+        "kind": "v",
+        "en": "for a while",
+        "zh": "一段时间",
+        "example": "Let’s rest for a while.",
+        "lesson": 6,
+        "note": "for some time 也表示一段时间，sometime 则表示某个时候。"
+      },
+      {
+        "id": "d01-t1",
+        "kind": "t",
+        "en": "Could you walk me through your reasoning?",
+        "zh": "能一步步讲讲你的推理过程吗？",
+        "lesson": 4,
+        "note": "直接问 What makes you think …? 可能让人觉得你在质疑判断。"
+      },
+      {
+        "id": "d01-t2",
+        "kind": "t",
+        "en": "I’m interested in fashion. I just didn’t understand what she said.",
+        "zh": "我对时尚有兴趣，只是没听懂她刚才说什么。",
+        "lesson": 5,
+        "note": "强调没听懂她在讲什么话题时，用 what she was talking about。"
+      },
+      {
+        "id": "d01-t3",
+        "kind": "t",
+        "en": "Her driver just texted.",
+        "zh": "她的司机刚发来短信。",
+        "lesson": 2,
+        "note": "电影中用 text messaged，整个短语作动词，末尾读 /d/。"
+      },
+      {
+        "id": "d01-t4",
+        "kind": "t",
+        "en": "Brace yourself. It’s going to cost a lot to fix the car.",
+        "zh": "做好心理准备，修车要花不少钱。",
+        "lesson": 4,
+        "note": "第一句后停顿一下，再给出坏消息。"
+      },
+      {
+        "id": "d01-t5",
+        "kind": "t",
+        "en": "I didn’t understand what you were talking about.",
+        "zh": "我刚才没听懂你在讲什么。",
+        "lesson": 5,
+        "note": "回顾刚才用 didn’t，从句中主语在 were 前。"
+      },
+      {
+        "id": "d01-t6",
+        "kind": "t",
+        "en": "I can’t figure out why this bug only occurs in production.",
+        "zh": "我不明白为什么这个问题只在生产环境出现。",
+        "lesson": 10,
+        "note": "figure out 后面直接接 why 从句。"
+      },
+      {
+        "id": "d01-t7",
+        "kind": "t",
+        "en": "I still haven’t figured out the root cause of this bug.",
+        "zh": "我还没搞明白这个问题的根本原因。",
+        "lesson": 10,
+        "note": "到现在还没弄明白，用现在完成时。"
+      },
+      {
+        "id": "d01-t8",
+        "kind": "t",
+        "en": "I don’t know why I can’t reproduce this bug locally.",
+        "zh": "我不知道为什么我在本地无法复现这个问题。",
+        "lesson": 10,
+        "note": "在本地用副词 locally。"
+      },
+      {
+        "id": "d01-t9",
+        "kind": "t",
+        "en": "I finally figured out why this API is so slow.",
+        "zh": "我终于搞明白为什么这个接口这么慢了。",
+        "lesson": 10,
+        "note": "已经弄清楚用 figured out，接口现在仍然很慢用 is。"
+      },
+      {
+        "id": "d01-t10",
+        "kind": "t",
+        "en": "I was supposed to leave work early today.",
+        "zh": "我今天原本应该早点下班。",
+        "lesson": 6,
+        "note": "回顾之前的安排用 was supposed to。"
+      },
+      {
+        "id": "d01-t11",
+        "kind": "t",
+        "en": "I’m supposed to be in a meeting at nine tomorrow.",
+        "zh": "按安排我明天九点要开会。",
+        "lesson": 6,
+        "note": "安排现在已定，用 am supposed to。"
+      },
+      {
+        "id": "d01-t12",
+        "kind": "t",
+        "en": "I’d love to live abroad for a while.",
+        "zh": "我很想去国外生活一段时间。",
+        "lesson": 6,
+        "note": "注意 abroad 和 aboard 的拼写。"
+      },
+      {
+        "id": "d01-t13",
+        "kind": "t",
+        "en": "I’d love to go to the movies with you.",
+        "zh": "我很想和你一起去电影院看电影。",
+        "lesson": 6,
+        "note": "watch a movie 不限定地点。"
+      },
+      {
+        "id": "d01-t14",
+        "kind": "t",
+        "en": "We need someone who can solve problems independently.",
+        "zh": "我们需要一个能独立解决问题的人。",
+        "lesson": 6,
+        "note": "特指某个问题时可以用 the problem。"
+      },
+      {
+        "id": "d01-t15",
+        "kind": "t",
+        "en": "She still answered Andy’s question, even though Andy looked out of place.",
+        "zh": "虽然 Andy 显得格格不入，她还是回答了 Andy 的问题。",
+        "lesson": 7,
+        "note": "even though 后接完整的句子。"
+      },
+      {
+        "id": "d01-t16",
+        "kind": "t",
+        "en": "From what Emily said, Miranda sounds like a tough boss.",
+        "zh": "听 Emily 这么说，Miranda 是个很难应付的老板。",
+        "lesson": 7,
+        "note": "用 From what … said 引出判断依据。"
+      },
+      {
+        "id": "d01-t17",
+        "kind": "t",
+        "en": "She’s so strict that I’d feel stressed all the time.",
+        "zh": "她太严格了，我会一直觉得压力很大。",
+        "lesson": 7,
+        "note": "描述人的感受用 stressed。"
+      },
+      {
+        "id": "d01-t18",
+        "kind": "t",
+        "en": "She has a sharp tongue, but she’ll show you the ropes.",
+        "zh": "她嘴很毒，但她会带你入门。",
+        "lesson": 7,
+        "note": "用 but 连接两种看似矛盾的表现。"
+      },
+      {
+        "id": "d01-t19",
+        "kind": "t",
+        "en": "The job pays well and opens doors for me down the road.",
+        "zh": "这份工作薪水不错，将来还能给我带来更多机会。",
+        "lesson": 7,
+        "note": "pays 和 opens 的主语都是 the job。"
+      },
+      {
+        "id": "d01-t20",
+        "kind": "t",
+        "en": "I used to work long hours, not to mention my two-hour commute.",
+        "zh": "我以前工作时间很长，更别提每天两小时的通勤了。",
+        "lesson": 9,
+        "note": "two-hour 作定语，hour 用单数。"
+      },
+      {
+        "id": "d01-t21",
+        "kind": "t",
+        "en": "I always used being busy as an excuse not to practice English.",
+        "zh": "我总拿忙当借口不练英语。",
+        "lesson": 9,
+        "note": "use A as B 表示把 A 当作 B。"
+      },
+      {
+        "id": "d01-t22",
+        "kind": "t",
+        "en": "I’m planning to update my resume first and then look for jobs at multinational companies.",
+        "zh": "我打算先更新简历，再找跨国公司的工作。",
+        "lesson": 9,
+        "note": "update 和 look 并列。"
+      },
+      {
+        "id": "d01-t23",
+        "kind": "t",
+        "en": "I want to slow down a bit and learn English at my own pace.",
+        "zh": "我想放慢一点，按自己的节奏学习英语。",
+        "lesson": 9,
+        "note": "at my own pace 也可以换成 at a pace I’m comfortable with。"
+      },
+      {
+        "id": "d01-t24",
+        "kind": "t",
+        "en": "We usually have breakfast together as a family.",
+        "zh": "我们通常全家一起吃早餐。",
+        "lesson": 9,
+        "note": "说日常习惯用一般现在时。"
+      },
+      {
+        "id": "d01-t25",
+        "kind": "t",
+        "en": "After I got home, I spent another three hours practicing English.",
+        "zh": "到家后我又花了三个小时练英语。",
+        "lesson": 9,
+        "note": "spend + 时间 + doing，another 表示额外的。"
+      },
+      {
+        "id": "d01-t26",
+        "kind": "t",
+        "en": "In the evening, I either watch TV shows or read a book.",
+        "zh": "晚上我要么看剧，要么看书。",
+        "lesson": 9,
+        "note": "either 和 or 后接并列的动作。"
+      }
+    ]
+  }
+]
