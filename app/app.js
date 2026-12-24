@@ -35,6 +35,156 @@ const pending=()=>cards.filter(due).sort((a,b)=>(Date.parse(db.cards[a.id]?.due)
 const source=c=>`<a class="meta" target="_blank" rel="noopener" href="${c.course.url}#l${c.lesson}">${c.course.day} · 第 ${c.lesson} 课 ↗</a>`
 const star=c=>`<button aria-label="收藏" aria-pressed="${!!db.stars[c.id]}" data-star="${c.id}">${icon('star',db.stars[c.id])}</button>`
 const audio=text=>`<button aria-label="朗读英文" data-say="${encodeURIComponent(text)}">${icon('sound')}</button>`
+const esc=s=>s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))
+const numWords={zero:'0',one:'1',two:'2',three:'3',four:'4',five:'5',six:'6',seven:'7',eight:'8',nine:'9',ten:'10',eleven:'11',twelve:'12'}
+const canon=w=>numWords[w]||w
+function tokenize(text){
+ const re=/[A-Za-z0-9]+(?:['’‘`-][A-Za-z0-9]+)*/g,tokens=[]
+ let lead='',last=0,m
+ while((m=re.exec(text))){
+  if(!tokens.length)lead=text.slice(0,m.index)
+  else tokens.at(-1).after=text.slice(last,m.index)
+  const raw=m[0],norm=raw.toLowerCase().replace(/[’‘`]/g,"'")
+  tokens.push({raw,norm,after:''})
+  last=m.index+raw.length
+ }
+ if(tokens.length)tokens.at(-1).after=text.slice(last)
+ else lead=text
+ return {lead,tokens}
+}
+function isWordEqual(a,b){
+ return a===b||canon(a)===canon(b)||(a==="can't"&&b==='cannot')||(a==='cannot'&&b==="can't")
+}
+function isContraction(short,w1,w2){
+ if(short==="won't")return w1==='will'&&w2==='not'
+ if(short==="can't")return w1==='can'&&w2==='not'
+ if(short==="shan't")return w1==='shall'&&w2==='not'
+ if(short==="let's")return w1==='let'&&w2==='us'
+ if(short.endsWith("n't")&&w2==='not')return short.slice(0,-3)===w1
+ const i=short.indexOf("'")
+ if(i<1)return false
+ const base=short.slice(0,i),suf=short.slice(i)
+ if(base!==w1)return false
+ if(suf==="'m")return w2==='am'
+ if(suf==="'re")return w2==='are'
+ if(suf==="'ve")return w2==='have'
+ if(suf==="'ll")return w2==='will'
+ if(suf==="'d")return w2==='would'||w2==='had'
+ if(suf==="'s")return ['he','she','it','that','there','here','what','who','where','how'].includes(base)&&(w2==='is'||w2==='has')
+ return false
+}
+function editDist(a,b){
+ const m=a.length,n=b.length
+ const d=Array.from({length:m+1},(_,i)=>Array.from({length:n+1},(_,j)=>i?j?0:i:j))
+ for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){
+  d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1))
+  if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)
+ }
+ return d[m][n]
+}
+function sameStem(a,b){
+ const [s,l]=a.length<=b.length?[a,b]:[b,a]
+ if(s.length<3)return false
+ if(l.startsWith(s)&&/^(s|es|d|ed|ing|er|est|ly)$/.test(l.slice(s.length)))return true
+ if(s.endsWith('e')&&l.startsWith(s.slice(0,-1))&&/^(ing|ed|er|est)$/.test(l.slice(s.length-1)))return true
+ if(s.endsWith('y')&&l.startsWith(s.slice(0,-1))&&/^(ies|ied|ier|iest|ily)$/.test(l.slice(s.length-1)))return true
+ if(l.length===s.length+4&&l.startsWith(s)&&l[s.length]===s.at(-1)&&l.endsWith('ing'))return true
+ if(l.length===s.length+3&&l.startsWith(s)&&l[s.length]===s.at(-1)&&l.endsWith('ed'))return true
+ return false
+}
+function isSpellClose(a,b){
+ if(a===b)return false
+ const na=a.replace(/'/g,''),nb=b.replace(/'/g,'')
+ if(a.includes("'")||b.includes("'"))return na===nb&&na.length>=2
+ if(sameStem(a,b))return true
+ const min=Math.min(a.length,b.length),max=Math.max(a.length,b.length)
+ if(max-min>2||min<4)return false
+ const dist=editDist(a,b)
+ if(min===4)return dist===1&&[...a].sort().join('')===[...b].sort().join('')
+ return dist===1||(min>=7&&dist<=2)
+}
+function isCompoundClose(comp,w1,w2){
+ const p=comp.split('-')
+ return p.length===2&&(isWordEqual(w1,p[0])||isSpellClose(w1,p[0]))&&(isWordEqual(w2,p[1])||isSpellClose(w2,p[1]))
+}
+function paintTokens(lead,tokens,gaps=new Map()){
+ let out=esc(lead)
+ for(let i=0;i<tokens.length;i++){
+  if(gaps.has(i)){
+   if(out&&!/\s$/.test(out))out+=' '
+   out+=`<span class="gap" title="漏写：${esc(gaps.get(i))}" aria-label="漏写"></span>`
+  }
+  const tok=tokens[i]
+  if(!tok.tag){out+=esc(tok.raw)+esc(tok.after);continue}
+  let group=esc(tok.raw)
+  while(i+1<tokens.length&&tokens[i+1].tag===tok.tag&&!gaps.has(i+1)&&/^[ \t]+$/.test(tokens[i].after)){
+   group+=esc(tokens[i].after)+esc(tokens[i+1].raw);i++
+  }
+  out+=`<mark class="${tok.tag}">${group}</mark>${esc(tokens[i].after)}`
+ }
+ if(gaps.has(tokens.length)){
+  if(out&&!/\s$/.test(out))out+=' '
+  out+=`<span class="gap" title="漏写：${esc(gaps.get(tokens.length))}" aria-label="漏写"></span>`
+ }
+ return out
+}
+function compareTranslation(input,ref){
+ const u=tokenize(input.trim()),r=tokenize(ref),U=u.tokens,R=r.tokens,m=U.length,n=R.length
+ const dp=Array.from({length:m+1},()=>Array(n+1).fill(0)),step=Array.from({length:m+1},()=>Array(n+1))
+ for(let i=m;i>=0;i--)for(let j=n;j>=0;j--){
+  if(i===m&&j===n)continue
+  let best={cost:Infinity}
+  const pick=cand=>{if(cand.cost<best.cost)best=cand}
+  if(i<m&&j<n&&isWordEqual(U[i].norm,R[j].norm))pick({cost:dp[i+1][j+1],type:'ok',du:1,dr:1})
+  if(i<m&&j+1<n&&isContraction(U[i].norm,R[j].norm,R[j+1].norm))pick({cost:.05+dp[i+1][j+2],type:'ok',du:1,dr:2})
+  if(i+1<m&&j<n&&isContraction(R[j].norm,U[i].norm,U[i+1].norm))pick({cost:.05+dp[i+2][j+1],type:'ok',du:2,dr:1})
+  if(i+1<m&&j<n&&R[j].norm.includes('-')&&isCompoundClose(R[j].norm,U[i].norm,U[i+1].norm))pick({cost:.35+dp[i+2][j+1],type:'spell',du:2,dr:1})
+  if(i<m&&j+1<n&&U[i].norm.includes('-')&&isCompoundClose(U[i].norm,R[j].norm,R[j+1].norm))pick({cost:.35+dp[i+1][j+2],type:'spell',du:1,dr:2})
+  if(i<m&&j<n&&isSpellClose(U[i].norm,R[j].norm))pick({cost:.45+dp[i+1][j+1],type:'spell',du:1,dr:1})
+  if(j<n)pick({cost:1+dp[i][j+1],type:'diff',du:0,dr:1})
+  if(i<m)pick({cost:1+dp[i+1][j],type:'diff',du:1,dr:0})
+  dp[i][j]=best.cost;step[i][j]=best
+ }
+ const segs=[];let i=0,j=0
+ while(i<m||j<n){
+  const s=step[i][j],uSlice=U.slice(i,i+s.du),rSlice=R.slice(j,j+s.dr)
+  if(s.type==='diff'&&segs.at(-1)?.type==='diff'){
+   segs.at(-1).u.push(...uSlice);segs.at(-1).r.push(...rSlice)
+  }else segs.push({type:s.type,u:uSlice,r:rSlice,uAt:i})
+  i+=s.du;j+=s.dr
+ }
+ const gaps=new Map()
+ let okRef=0,spellRef=0,spells=0,hasMiss=false,hasFix=false,hasGap=false
+ for(const seg of segs){
+  if(seg.type==='ok')okRef+=seg.r.length
+  else if(seg.type==='spell'){
+   spellRef+=seg.r.length;spells++
+   seg.u.forEach(t=>t.tag='spell');seg.r.forEach(t=>t.tag='spell')
+  }else if(!seg.u.length&&seg.r.length){
+   hasGap=hasFix=true
+   gaps.set(seg.uAt,seg.r.map(t=>t.raw).join(' '))
+   seg.r.forEach(t=>t.tag='fix')
+  }else{
+   if(seg.u.length){hasMiss=true;seg.u.forEach(t=>t.tag='miss')}
+   if(seg.r.length){hasFix=true;seg.r.forEach(t=>t.tag='fix')}
+  }
+ }
+ const normAll=s=>s.trim().replace(/[’‘`]/g,"'").replace(/\s+/g,' ')
+ const allWordsOk=okRef===n&&!hasMiss&&!hasFix&&!hasGap&&!spells
+ const exact=allWordsOk&&normAll(input)===normAll(ref)
+ const hasVariant=allWordsOk&&segs.some(s=>s.u.length!==s.r.length||s.u[0]?.norm!==s.r[0]?.norm)
+ const sameCase=allWordsOk&&segs.every(s=>s.u.length!==s.r.length||s.u[0]?.raw.replace(/[’‘`]/g,"'")===s.r[0]?.raw.replace(/[’‘`]/g,"'"))
+ const endPunc=s=>/[.?!]$/.exec(s.trim())?.[0]||''
+ const needPuncOrCase=allWordsOk&&!exact&&(!sameCase||endPunc(input)!==endPunc(ref))
+ const onlySpell=!hasMiss&&!hasFix&&!hasGap&&spells>0&&okRef+spellRef===n
+ const pct=Math.max(0,Math.round(((okRef+.5*spellRef)/Math.max(m,n,1))*100))
+ const hintText=needPuncOrCase?'词句正确，可留意大小写或标点':hasVariant?'缩略与完整写法均可':''
+ const badge=exact?'<span class="badge perfect">✓ 完全一致</span>':allWordsOk?`<span class="badge perfect">✓ 表达一致</span>${hintText?`<span class="hint">${hintText}</span>`:''}`:onlySpell?`<span class="badge close">接近正确 · ${spells} 处拼写或词形差异</span>`:`<span class="badge partial">匹配度 ${pct}%</span>`
+ const keys=[hasMiss&&'<mark class="miss">有出入</mark>',hasGap&&'<span><span class="gap"></span>漏写</span>',hasFix&&'<mark class="fix">参考表达</mark>',spells&&'<mark class="spell">拼写 / 词形</mark>'].filter(Boolean).join('')
+ return `<div class="compare"><div class="compare-head">${badge}${keys?`<div class="legend">${keys}</div>`:''}<button id="edit" type="button">重新修改</button></div>
+ <div class="compare-row"><span class="label">我的翻译</span><div class="diff-text">${paintTokens(u.lead,U,gaps)}</div></div>
+ <div class="compare-row answer"><span class="label">参考答案</span><div class="diff-text">${paintTokens(r.lead,R)}${audio(ref)}</div></div></div>`
+}
 let page, session, filter='', favorites=false
 function courseRow(c){
  const i=courses.indexOf(c)
@@ -88,10 +238,10 @@ function route(){
  render();scrollTo(0,0)
 }
 function start(list,free=false){
- session={list,free,index:0}
+ session={list,free,index:0,draft:''}
  showCard()
 }
-function showCard(){
+function showCard(editing=false){
  const {list,index,free}=session,c=list[index]
  session.open=false
  scrollTo(0,0)
@@ -99,22 +249,35 @@ function showCard(){
   main.innerHTML=`<section class="study"><h1>本轮完成</h1><p>已练习 ${index} 张卡片${free?'，复习计划保持不变':'，已安排下次复习'}。</p><button class="primary" id="exit">返回</button></section>`
   return
  }
- const word=c.kind==='v',english=word&&!db.reverse
+ const word=c.kind==='v',english=word&&!db.reverse,draft=session.draft||''
  main.innerHTML=`<section class="study"><div class="row"><button id="exit">← 返回</button><span class="grow">${free?'自由练习':titles[c.kind]}　${index+1} / ${list.length}</span>${star(c)}</div>
  <progress value="${index}" max="${list.length}"></progress>
  ${word?`<button id="direction">${english?'英 → 中':'中 → 英'} ⇄</button>`:'<small>中 → 英</small>'}
  <h1>${english?c.en+audio(c.en):c.zh}</h1>
- ${word?'':'<textarea placeholder="输入英文，或直接开口说…" aria-label="我的翻译"></textarea>'}
- <div id="solution"><button id="reveal" class="primary">查看答案</button><p class="meta">空格翻卡 · 输入时按 Ctrl / ⌘ + Enter</p></div></section>`
- $('#reveal').onclick=()=>{
+ ${word?'':'<textarea placeholder="输入英文翻译后提交对比，也可口头说后直接看答案…" aria-label="我的翻译"></textarea>'}
+ <div id="solution">${word?'<button id="reveal" class="primary">查看答案</button><p class="meta">空格翻卡 · 数字键 1–4 评分</p>':`<div class="submit-row"><button id="submit" class="primary" ${/[a-z0-9]/i.test(draft)?'':'disabled'}>提交对比</button><button id="reveal" class="outline">直接看答案</button></div><p class="meta">输入后按 Enter 提交（Shift + Enter 换行）· 留空按空格直接看答案</p>`}</div></section>`
+ const box=$('textarea')
+ if(box){
+  box.value=draft
+  box.oninput=()=>{
+   session.draft=box.value
+   const btn=$('#submit')
+   if(btn)btn.disabled=!/[a-z0-9]/i.test(box.value)
+  }
+  if(editing){box.focus();box.setSelectionRange(draft.length,draft.length)}
+ }
+ const openAnswer=compare=>{
   session.open=true
   if(word)$('#direction').disabled=true
-  else $('textarea').readOnly=true
+  else if(box)box.hidden=true
   const results=free?null:engine.repeat(db.cards[c.id]||FSRS.createEmptyCard(),new Date())
-  $('#solution').innerHTML=`<h2>${english?c.zh:c.en+audio(c.en)}</h2>
+  const head=word?`<h2>${english?c.zh:c.en+audio(c.en)}</h2>`:compare?compareTranslation(box.value,c.en):`<h2>${c.en+audio(c.en)}</h2><p><button id="edit" class="outline" type="button">写一遍对比</button></p>`
+  $('#solution').innerHTML=`${head}
   ${c.example?'<p>'+c.example+audio(c.example)+'</p>':''}<aside>${c.note}<br>${source(c)}</aside>
   ${free?'<button class="primary" data-grade="3">下一张 →</button>':'<div class="ratings">'+['忘记','困难','记得','熟练'].map((label,i)=>`<button data-grade="${i+1}">${i+1}　${label}<small>${interval(results[i+1].card.due)}</small></button>`).join('')+'</div>'}`
  }
+ if($('#submit'))$('#submit').onclick=()=>openAnswer(true)
+ $('#reveal').onclick=()=>openAnswer(false)
 }
 function interval(date){
  const minutes=Math.max(1,Math.round((date-Date.now())/60000))
@@ -123,6 +286,7 @@ function interval(date){
 function rate(n){
  if(!session?.open)return
  const c=session.list[session.index++]
+ session.draft=''
  if(!session.free){
   db.cards[c.id]=engine.repeat(db.cards[c.id]||FSRS.createEmptyCard(),new Date())[n].card
   ;(db.days[today()]??={})[c.id]=true
@@ -138,6 +302,7 @@ main.onclick=e=>{
  if(practice)start(courses[practice].cards,true)
  if(grade)rate(Number(grade))
  if(b.id==='exit')route()
+ if(b.id==='edit')showCard(true)
  if(b.id==='direction'){db.reverse=!db.reverse;save();showCard()}
  if(id){
   db.stars[id]=!db.stars[id];save()
@@ -151,13 +316,24 @@ main.onclick=e=>{
  }
 }
 document.onkeydown=e=>{
- if(!session||$('dialog').open||e.repeat)return
- if(e.target.tagName==='TEXTAREA'&&!e.target.readOnly){
-  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('#reveal')?.click()
+ if(!session||$('dialog').open||e.repeat||e.isComposing)return
+ if(e.target.tagName==='TEXTAREA'&&!e.target.hidden){
+  if(e.key==='Enter'&&!e.shiftKey){
+   e.preventDefault()
+   const hasText=/[a-z0-9]/i.test(e.target.value)
+   if(hasText)$('#submit')?.click()
+   else if(e.ctrlKey||e.metaKey)$('#reveal')?.click()
+  }
   return
  }
- if(e.code==='Space'&&$('#reveal')){e.preventDefault();$('#reveal').click()}
+ if(!session.open&&e.code==='Space'){
+  const submit=$('#submit')
+  if(submit&&!submit.disabled){e.preventDefault();submit.click()}
+  else if($('#reveal')){e.preventDefault();$('#reveal').click()}
+  return
+ }
  if(/^[1-4]$/.test(e.key))rate(+e.key)
+ else if(session.open&&session.free&&e.key==='Enter'&&e.target.tagName!=='BUTTON')rate(3)
 }
 $('#backup').onclick=()=>{
  const a=document.createElement('a')

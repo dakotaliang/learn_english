@@ -1,4 +1,4 @@
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none!important}
 :root{--green:#204f40;--soft:#65766d;--line:#e4e6dd;--cream:#faf9f4}
 body{background:var(--cream);color:#203c33;margin:0;font:16px/1.6 system-ui,"PingFang SC",sans-serif}
 .wrap{width:min(1060px,91%);margin:auto}
@@ -64,7 +64,29 @@ details{margin:6px 0}
 .study h1{margin:36px auto;overflow-wrap:anywhere}
 .study p,dialog p{margin:14px 0}
 .study h2{font-size:24px}
-textarea{width:100%;min-height:112px;margin-bottom:18px}
+textarea{width:100%;min-height:112px;margin-bottom:18px;resize:vertical;line-height:1.55;padding:12px 14px}
+textarea:focus{outline:2px solid #86ab96;border-color:transparent}
+.submit-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.compare{text-align:left;background:#fafbf7;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:8px 0 20px}
+.compare-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-bottom:12px;margin-bottom:10px;border-bottom:1px solid var(--line);font-size:14px}
+.badge{font-weight:600;padding:3px 11px;border-radius:99px;font-size:13px}
+.badge.perfect{background:#deeee1;color:#1b593c}
+.badge.close{background:#f9f0d9;color:#754700}
+.badge.partial{background:#e9eee9;color:#2c4c3e}
+.hint{font-size:13px;color:var(--soft)}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;color:var(--soft)}
+.compare-head #edit{margin-left:auto;padding:5px 11px;font-size:13px;border:1px solid #c7d5ca;background:#fff;border-radius:8px}
+.compare-row{display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:baseline;padding:8px 0;line-height:1.7}
+.compare-row+.compare-row{border-top:1px dashed var(--line);padding-top:12px;margin-top:4px}
+.compare-row .label{font-size:13px;color:var(--soft);font-weight:500}
+.diff-text{font-size:18px;overflow-wrap:anywhere}
+.compare-row.answer .diff-text{font-weight:600;color:#1a382e}
+.diff-text button{padding:2px 6px;margin-left:4px;vertical-align:text-bottom}
+mark{border-radius:4px;padding:1px 4px;font-weight:600;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.miss{background:#ffe1e0;color:#972039;border-bottom:2px solid #c1434b}
+.fix{background:#d7f2e4;color:#125943;border-bottom:2px solid #288061}
+.spell{background:#fff0c2;color:#754700;border-bottom:2px dotted #ad7408}
+.gap:before{content:"＋";display:inline-block;background:#ffe1e0;color:#a6243c;font:bold .8em/1.35 sans-serif;border-radius:4px;padding:0 4px;margin-right:3px}
 aside{background:#f5f7f0;padding:16px;margin:20px 0;border-radius:12px}
 .ratings{grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
 .ratings button{background:#f8e9e4}
@@ -86,4 +108,5 @@ main.wrap{padding:18px 0}.hero{padding:24px 18px 123px;background:linear-gradien
 .study,.week,.entry{padding:14px;max-width:100%}.week i{width:30px;height:30px}
 .ratings{grid-template-columns:1fr 1fr}.entry,.tools{gap:4px}.entry button,.tools button{padding:8px}
 .study h1{font-size:24px}.study h2{font-size:21px}.study .row{font-size:14px;gap:0}
+.compare{padding:14px}.compare-row{grid-template-columns:1fr;gap:2px}.diff-text{font-size:16.5px}
 }
